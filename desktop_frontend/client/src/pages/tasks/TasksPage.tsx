@@ -14,11 +14,12 @@ import { FOCUS_PLAN } from '../../data/preferences';
 import type { Notification, Page, PlannedTask, Task } from '../../types';
 import { TaskRow } from '../dashboard/TasksCard';
 
-type TaskFilter = 'all' | 'todo' | 'done';
+type TaskFilter = 'all' | 'todo' | 'overdue' | 'done';
 
 const FILTERS: { id: TaskFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'todo', label: 'To do' },
+  { id: 'overdue', label: 'Overdue' },
   { id: 'done', label: 'Done' },
 ];
 
@@ -77,18 +78,20 @@ export function TasksPage({
 
   const query = search.trim().toLowerCase();
   const shows = (t: PlannedTask) =>
-    (filter === 'all' || (filter === 'done') === t.done) &&
+    (filter === 'overdue' ? t.overdue : filter === 'all' || (filter === 'done') === t.done) &&
     (matches.taskIds === null || matches.taskIds.has(t.id));
   const todayVisible = today.filter(shows);
   const upcomingVisible = upcoming.filter(shows);
 
   const emptyText = query
     ? `No tasks match “${search.trim()}”.`
-    : filter === 'done'
-      ? 'Nothing checked off yet.'
-      : filter === 'todo'
-        ? 'All caught up.'
-        : 'No tasks yet. Add one with New task.';
+    : filter === 'overdue'
+      ? 'No overdue tasks.'
+      : filter === 'done'
+        ? 'Nothing checked off yet.'
+        : filter === 'todo'
+          ? 'All caught up.'
+          : 'No tasks yet. Add one with New task.';
 
   const toggleTask = (id: string) => void data.toggleTask(id);
 
@@ -148,7 +151,7 @@ export function TasksPage({
               <div className="d-flex flex-column" style={{ gap: 7 }}>
                 <div className="d-flex align-items-center justify-content-between gap-3">
                   <h3 id={todayHeadingId} className="t-title m-0">
-                    Today and overdue
+                    {filter === 'overdue' ? 'Overdue tasks' : 'Today and overdue'}
                   </h3>
                   <span className="t-caption-bold text-ink-secondary">{todayLabel()}</span>
                 </div>

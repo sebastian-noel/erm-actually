@@ -8,7 +8,7 @@ The mobile version of the Deadline Driven Dashboard. It talks to the same Expres
 | Log In / Sign Up / Forgot Password | same (verification and reset links open in the browser) | `/auth/*` |
 | Dashboard | greeting, 4 stat cards, upcoming deadlines (with range tabs), focus timer, milestone progress, today's tasks | `/tasks`, `/milestones`, `/dashboard`, `/search` |
 | Milestones | progress list with All / Active / Completed, Next due card, New milestone | API data |
-| Tasks | My tasks (Today / Upcoming), Today's progress, Focus next, New task | API data |
+| Tasks | My tasks (Today / Upcoming, Overdue filter), Today's progress, Focus next, New task | API data |
 | Focus timer | Focus / Short break / Long break, ring, session dots, session plan, recent sessions | `/focus-sessions` |
 | Settings | Profile, Notifications, Focus preferences, Calendar preferences | `GET/PATCH /me` |
 | Calendar | month grid (week start from Settings), milestone chips by status, task dots, "+N" / done counts, tap a day to list it, Next deadlines | API data |

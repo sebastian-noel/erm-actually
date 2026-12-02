@@ -53,6 +53,43 @@ Vite proxies `/api` to `http://localhost:4000` (change with `API_PROXY_TARGET` i
 
 **4. Try it:** Sign up in the web app. With `MAIL_TRANSPORT=console` the verification email is printed in the API terminal — open the link, then log in. Password reset works the same way.
 
+## Presentation demo
+
+From the repository root, start local MongoDB and seed a demo account:
+
+```sh
+docker compose -f api/docker-compose.yml up -d --wait
+npm --prefix api ci
+npm --prefix api run seed:demo
+```
+
+The script prints the email and a generated password. It writes to
+`mongodb://127.0.0.1:27017/erm_actually_demo` and ignores the API's configured
+database. Rerunning refreshes the seeded dates and task statuses and generates
+a new password without adding duplicate records.
+
+Start the API with the demo database in one terminal:
+
+```sh
+PORT=4000 HOST=127.0.0.1 MONGODB_URI=mongodb://127.0.0.1:27017/erm_actually_demo \
+  JWT_SECRET="$(openssl rand -hex 32)" API_PUBLIC_URL=http://localhost:4000 \
+  WEB_APP_URL=http://localhost:5173 MAIL_TRANSPORT=console npm --prefix api run dev
+```
+
+In a second terminal, start the web client:
+
+```sh
+npm --prefix desktop_frontend/client ci
+API_PROXY_TARGET=http://localhost:4000 npm --prefix desktop_frontend/client run dev
+```
+
+Open http://localhost:5173 and sign in with the printed credentials. The demo
+account is already verified. Go to **Tasks → Overdue** to see **Rehearse the demo**.
+Tasks qualify when they are unfinished and due before today in the device's time
+zone. Try searching for “rehearse,” then mark the task done to see it leave the
+filter. The demo also includes two milestones, five tasks, and a completed focus
+session.
+
 ## Deploying
 
 The hosted app must use a domain name, HTTPS, a remote MongoDB (Atlas), and real email (`MAIL_TRANSPORT=smtp`). The live site is `https://ermactually.kirugames.com`: one domain, Apache serves the built web app and proxies `/api` to the Node API. **To finish or redeploy it, follow [`api/docs/friend-handoff.md`](api/docs/friend-handoff.md).** [`api/docs/demo-and-deployment.md`](api/docs/demo-and-deployment.md) describes the general setup from scratch (nginx templates in [`api/deploy/`](api/deploy/)).

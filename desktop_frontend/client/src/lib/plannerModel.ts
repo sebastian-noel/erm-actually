@@ -25,10 +25,12 @@ export function plannedTasks(tasks: ApiTask[], milestones: ApiMilestone[], now =
   return tasks.map((task) => {
     const milestone = byId.get(task.milestoneId);
     // Undated, overdue and due-today tasks belong to the current work list.
-    const upcoming = task.dueAt && daysUntil(task.dueAt, now) > 0;
+    const days = task.dueAt ? daysUntil(task.dueAt, now) : null;
+    const upcoming = days !== null && days > 0;
     return {
       id: task.id, label: task.title, tag: milestone?.title ?? 'General',
       milestone: milestone?.title ?? 'General', done: task.status === 'done',
+      overdue: days !== null && days < 0 && task.status !== 'done',
       milestoneDue: milestone?.dueAt ? formatShortDate(milestone.dueAt) : 'No due date',
       due: upcoming ? { iso: task.dueAt!, label: formatShortDate(task.dueAt!) } : undefined,
     };
