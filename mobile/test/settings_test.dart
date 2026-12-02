@@ -117,6 +117,30 @@ void main() {
     expect(settings.preferences.containsKey('displayName'), isFalse);
   });
 
+  testWidgets('Overdue shows unfinished tasks due before today', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final now = DateTime.now();
+    String date(int offset) => DateTime(now.year, now.month, now.day + offset, 12).toUtc().toIso8601String();
+    for (final (title, status, dueAt) in [
+      ('Late rehearsal', 'in_progress', date(-1)),
+      ('Late completed draft', 'done', date(-2)),
+      ('Due today', 'todo', date(0)),
+      ('Due tomorrow', 'todo', date(1)),
+      ('Undated task', 'todo', null),
+    ]) {
+      server.tasks.add({'id': title, 'milestoneId': 'demo', 'title': title, 'status': status, 'dueAt': dueAt});
+    }
+    await boot(tester);
+    await navigate(tester, AppPage.tasks);
+    expect(find.text('Late rehearsal'), findsWidgets);
+    await tester.tap(find.text('Overdue'));
+    await tester.pumpAndSettle();
+    final taskList = find.ancestor(of: find.text('Overdue tasks'), matching: find.byType(Panel)).first;
+    expect(find.descendant(of: taskList, matching: find.text('Late rehearsal')), findsOneWidget);
+    expect(find.descendant(of: taskList, matching: find.byType(TaskRow)), findsOneWidget);
+  });
+
   testWidgets('server settings override the obsolete phone cache and remain account scoped', (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));

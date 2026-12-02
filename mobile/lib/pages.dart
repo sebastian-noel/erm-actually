@@ -502,7 +502,7 @@ class _MilestonesPageState extends State<MilestonesPage> {
 // Tasks
 // =====================================================================
 
-enum _TaskFilter { all, todo, done }
+enum _TaskFilter { all, todo, overdue, done }
 
 class TasksPage extends StatefulWidget {
   const TasksPage(this.ctx, {super.key});
@@ -530,12 +530,16 @@ class _TasksPageState extends State<TasksPage> {
 
     final query = ctx.search.trim().toLowerCase();
     bool shows(ApiTask t) =>
-        (filter == _TaskFilter.all || (filter == _TaskFilter.done) == t.done) &&
+        (filter == _TaskFilter.overdue
+            ? !t.done && t.dueAt != null && daysUntil(t.dueAt!) < 0
+            : filter == _TaskFilter.all || (filter == _TaskFilter.done) == t.done) &&
         (query.isEmpty || [t.title, titles[t.milestoneId] ?? ''].any((s) => s.toLowerCase().contains(query)));
     final todayVisible = today.where(shows).toList();
     final upcomingVisible = upcoming.where(shows).toList();
     final emptyText = query.isNotEmpty
         ? 'No tasks match “${ctx.search.trim()}”.'
+        : filter == _TaskFilter.overdue
+        ? 'No overdue tasks.'
         : filter == _TaskFilter.done
         ? 'Nothing checked off yet.'
         : filter == _TaskFilter.todo
@@ -569,7 +573,7 @@ class _TasksPageState extends State<TasksPage> {
               const Text('My tasks', style: T.heading),
               RangeTabs<_TaskFilter>(
                 small: true,
-                options: const {_TaskFilter.all: 'All', _TaskFilter.todo: 'To do', _TaskFilter.done: 'Done'},
+                options: const {_TaskFilter.all: 'All', _TaskFilter.todo: 'To do', _TaskFilter.overdue: 'Overdue', _TaskFilter.done: 'Done'},
                 selected: filter,
                 onChanged: (f) => setState(() => filter = f),
               ),
@@ -579,7 +583,7 @@ class _TasksPageState extends State<TasksPage> {
             Gap(7, [
               Row(
                 children: [
-                  const Expanded(child: Text('Today', style: T.title)),
+                  Expanded(child: Text(filter == _TaskFilter.overdue ? 'Overdue tasks' : 'Today', style: T.title)),
                   Text(todayShort, style: T.muted(T.captionBold)),
                 ],
               ),

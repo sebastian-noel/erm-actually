@@ -147,3 +147,46 @@ test('search failures are shown instead of presenting stale matches', async ({ p
   await expect(page.getByText('No tasks match “different”.')).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+test('overdue tasks are unfinished and due before today', async ({ page }) => {
+  const headers = await signIn(page);
+  const milestone = await (await page.request.post(`${API}/api/v1/milestones`, {
+    headers, data: { title: 'Overdue filter checks' },
+  })).json();
+  const date = (offset: number) => {
+    const now = new Date();
+    now.setHours(12, 0, 0, 0);
+    now.setDate(now.getDate() + offset);
+    return now.toISOString();
+  };
+  for (const [title, dueAt, status] of [
+    ['Late rehearsal', date(-1), 'in_progress'],
+    ['Late completed draft', date(-2), 'done'],
+    ['Due today', date(0), 'todo'],
+    ['Due tomorrow', date(1), 'todo'],
+    ['Undated task', null, 'todo'],
+  ]) {
+    expect((await page.request.post(`${API}/api/v1/tasks`, {
+      headers, data: { title, dueAt, status, milestoneId: milestone.id },
+    })).status()).toBe(201);
+  }
+
+  await page.reload();
+  await navigate(page, 'Tasks');
+  await page.getByRole('tab', { name: 'Overdue', exact: true }).click();
+  const list = page.getByRole('list', { name: 'Overdue tasks', exact: true });
+  const rehearsal = list.getByRole('checkbox', { name: 'Mark "Late rehearsal" as done', exact: true });
+  await expect(rehearsal).toBeVisible();
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+
+  await page.getByRole('searchbox').fill('completed draft');
+  await expect(page.getByText('No tasks match “completed draft”.')).toBeVisible();
+  await page.getByRole('searchbox').fill('rehearsal');
+  await expect(rehearsal).toBeVisible();
+  await page.getByRole('searchbox').fill('');
+  await rehearsal.click();
+  await expect(page.getByText('No overdue tasks.')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Mark "Late rehearsal" as not done', exact: true })).toBeChecked();
+});

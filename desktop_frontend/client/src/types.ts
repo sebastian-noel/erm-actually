@@ -44,6 +44,7 @@ export interface PlannedTask {
   milestone: string;
   /** e.g. "Wed, Oct 28" */
   milestoneDue: string;
+  overdue: boolean;
   /** Upcoming tasks only: the date shown ("Oct 28") and an ISO date to sort by. */
   due?: { label: string; iso: string };
 }

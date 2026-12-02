@@ -40,6 +40,7 @@ export function plannedTaskFromInput(input: NewTaskInput): PlannedTask {
     done: false,
     milestone: milestone?.title ?? input.newMilestoneTitle,
     milestoneDue: milestone?.due ?? 'No due date',
+    overdue: false,
     due: input.dueAt ? { label: formatShortDate(input.dueAt), iso: input.dueAt } : undefined,
   };
 }
@@ -55,6 +56,7 @@ function task(id: string, label: string, m: (typeof SAMPLE_TASK_MILESTONES)[numb
     done,
     milestone: m.title,
     milestoneDue: m.due,
+    overdue: false,
     due: due && { label: due[0], iso: new Date(`${due[1]}T23:59:00`).toISOString() },
   };
 }

@@ -19,6 +19,7 @@ class ProfileServer extends HttpOverrides {
       'settings': {'focusMinutes': 25, 'weekStartsOn': 'Sunday'},
     },
   };
+  final tasks = <Map<String, dynamic>>[];
   final patches = <Map<String, dynamic>>[];
   Future<Reply> Function(Map<String, dynamic> body)? patch;
   Map<String, dynamic>? active;
@@ -50,7 +51,8 @@ class ProfileServer extends HttpOverrides {
         'focusMinutesPrevious7Days': 0,
       });
     }
-    if (['/tasks', '/milestones', '/focus-sessions'].contains(path)) return Reply(200, {'items': [], 'total': 0, 'page': 1, 'limit': 100});
+    if (path == '/tasks') return Reply(200, {'items': tasks, 'total': tasks.length, 'page': 1, 'limit': 100});
+    if (['/milestones', '/focus-sessions'].contains(path)) return Reply(200, {'items': [], 'total': 0, 'page': 1, 'limit': 100});
     throw StateError('Unexpected request $method $uri');
   }
 }
