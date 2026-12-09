@@ -99,3 +99,20 @@ The hosted app must use a domain name, HTTPS, a remote MongoDB (Atlas), and real
 - `cd api && npm test` — API tests against a temporary in-memory MongoDB (no `.env` needed).
 - `cd desktop_frontend/client && npm run build` — type-checks and builds the web app.
 - GitHub Actions runs both on every push and pull request (`.github/workflows/`).
+
+## AI Assistance Disclosure
+
+This project was developed with assistance from generative AI tools:
+
+- **Tools**: OpenAI Codex (Sol and Astra) and Anthropic Claude (Opus and Sonnet).
+- **Dates**: October 23 to December 2, 2026 for project development.
+- **Scope**: General assistance across the team's work, including the React web
+  app, Express API, MongoDB database, Flutter mobile app, deployment and
+  configuration, testing, and documentation.
+- **Nature of use**: Asking questions and learning unfamiliar concepts;
+  understanding existing code; generating, debugging, and refining code; and
+  creating and using handoff files to share context and collaborate as a group.
+
+The team takes responsibility for reviewing and testing AI-assisted work and for
+the final implementation, which reflects our understanding of the course concepts
+and assignment requirements.
